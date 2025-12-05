@@ -1,201 +1,404 @@
-<!DOCTYPE html>
-<html lang="en">
+<!doctype html>
+<!--
+  r i d o o _ D E L U X E  — POWER (Single-file)
+  - Ultra Neon Cyber UI (purple) + Holo Core + Glitch + Intro
+  - Chat UI (front-end) with routing:
+      1) Server Proxy (/api/chat recommended)
+      2) OpenRouter Direct (DEV key stored locally - risky)
+      3) Local fallback (safe, deterministic)
+  - Features: logo typing, fullscreen, demo/cinematic, export/import chat, save key locally, upload logo
+  - How to use:
+    1) Save file as index.html and upload to GitHub Pages root.
+    2) If you run a server proxy, set Server Proxy URL -> choose "Server Proxy".
+    3) Or: paste OpenRouter key into Developer Mode -> Save Key Locally -> choose "OpenRouter Direct".
+    4) If neither -> Local fallback works with short, safe answers.
+  - WARNING: Do NOT paste API key on a device you share publicly. Prefer server proxy.
+-->
+<html lang="id">
 <head>
-<meta charset="UTF-8">
-<meta name="viewport" content="width=device-width, initial-scale=1.0">
-<title>ridoo_v1 developer</title>
-
+<meta charset="utf-8" />
+<meta name="viewport" content="width=device-width,initial-scale=1" />
+<title>ridoo_dev AI — ULTRA POWER</title>
+<meta name="description" content="ridoo_dev AI — Ultra Power. Neon cyber single-file chat UI. OpenRouter/server proxy friendly." />
 <style>
-/* ====== FONT ====== */
-@import url('https://fonts.googleapis.com/css2?family=Orbitron:wght@400;700&display=swap');
+  /* ---------- THEME: Ultra Neon Purple (Dark Futuristic) ---------- */
+  :root{
+    --bg1:#05010b; --bg2:#09031a;
+    --card:#0b0720; --glass: rgba(255,255,255,0.02);
+    --accent1:#9a3bff; --accent2:#ff6bff; --accent3:#48f5d1;
+    --muted:#9aa0b6; --white:#eef5ff;
+    --radius:14px;
+  }
+  *{box-sizing:border-box}
+  html,body{height:100%;margin:0;font-family:Inter,ui-sans-serif,system-ui,-apple-system,"Segoe UI",Roboto,"Helvetica Neue",Arial;background:linear-gradient(180deg,var(--bg1),var(--bg2));color:var(--white);-webkit-font-smoothing:antialiased}
+  .wrap{max-width:1160px;margin:14px auto;padding:16px}
+  header{display:flex;align-items:center;justify-content:space-between;gap:12px}
+  .brand{display:flex;align-items:center;gap:12px}
+  .logo{
+    width:64px;height:64px;border-radius:12px;display:flex;align-items:center;justify-content:center;
+    background:linear-gradient(135deg,#201033,#3a0b3f);box-shadow:0 20px 60px rgba(154,59,255,0.12);
+    position:relative;overflow:hidden;border:1px solid rgba(255,255,255,0.04)
+  }
+  .logo img{width:100%;height:100%;object-fit:cover;border-radius:12px}
+  .logoText{font-weight:800;color:var(--accent2);font-size:16px;letter-spacing:0.6px}
+  h1{font-size:20px;margin:0}
+  .sub{color:var(--muted);font-size:13px}
+  .toolbar{display:flex;gap:10px;align-items:center}
+  button{cursor:pointer}
+  .btn{padding:9px 14px;border-radius:10px;border:0;background:linear-gradient(90deg,var(--accent1),var(--accent2));color:#071023;font-weight:700;box-shadow:0 12px 40px rgba(122,60,255,0.12)}
+  .btn-muted{padding:8px 10px;border-radius:10px;border:1px solid rgba(255,255,255,0.04);background:transparent;color:var(--muted)}
+  .grid{display:grid;grid-template-columns:1fr 380px;gap:18px;margin-top:16px}
+  .panel{background:linear-gradient(180deg, rgba(255,255,255,0.02), rgba(255,255,255,0.01));padding:14px;border-radius:var(--radius);border:1px solid rgba(170,60,255,0.04);box-shadow:0 20px 80px rgba(0,0,0,0.6)}
+  .messages{height:62vh;overflow:auto;padding:18px;background:linear-gradient(180deg, rgba(0,0,0,0.24), rgba(0,0,0,0.32));border-radius:12px;border:1px solid rgba(255,255,255,0.02)}
+  .msg{max-width:78%;padding:12px;border-radius:12px;margin-bottom:12px;word-wrap:break-word}
+  .msg.user{margin-left:auto;background:linear-gradient(90deg,var(--accent1),var(--accent2));color:#071023;box-shadow:0 12px 40px rgba(122,60,255,0.12)}
+  .msg.ai{background:rgba(255,255,255,0.03);color:var(--white);border:1px solid rgba(255,255,255,0.02)}
+  .meta{font-size:12px;color:var(--muted);margin-top:8px}
+  .compose{display:flex;gap:12px;margin-top:12px;align-items:flex-end}
+  textarea{flex:1;padding:14px;border-radius:12px;border:none;background:rgba(255,255,255,0.02);color:var(--white);min-height:84px;resize:vertical}
+  select,input{padding:10px;border-radius:10px;border:none;background:rgba(255,255,255,0.02);color:var(--white)}
+  .small{font-size:13px;color:var(--muted)}
+  .log{font-family:monospace;background:rgba(0,0,0,0.28);padding:10px;border-radius:8px;color:#dfe7ff;max-height:220px;overflow:auto}
+  footer{margin-top:12px;text-align:center;color:var(--muted);font-size:13px}
 
-/* ====== RESET ====== */
-*{
-  margin:0;
-  padding:0;
-  box-sizing:border-box;
-  font-family:'Orbitron', sans-serif;
-}
+  /* holo core */
+  .holo-wrap{display:flex;align-items:center;justify-content:center;height:180px;position:relative}
+  .holo{width:220px;height:220px;border-radius:50%;background:radial-gradient(circle at 20% 20%, rgba(154,59,255,0.06), rgba(0,0,0,0.0));border:1px solid rgba(255,255,255,0.03);display:flex;align-items:center;justify-content:center;position:relative;overflow:visible}
+  .holo .core{width:120px;height:120px;border-radius:18px;background:linear-gradient(180deg,#ffd2ff,#ffefff);color:#120017;font-weight:900;display:flex;align-items:center;justify-content:center;font-size:16px;transform:translateZ(40px) rotateX(10deg);box-shadow:0 20px 60px rgba(150,30,200,0.12)}
+  .ring{position:absolute;border-radius:50%;border:1px solid rgba(150,60,255,0.14);animation:spin 16s linear infinite}
+  .ring.r1{width:280px;height:280px;opacity:0.12;transform:translateZ(-40px)}
+  .ring.r2{width:340px;height:340px;opacity:0.06;animation-duration:24s;transform:translateZ(-60px)}
+  @keyframes spin{from{transform:rotateZ(0deg)} to{transform:rotateZ(360deg)}}
 
-body{
-  background:#06000d;
-  color:#fff;
-  overflow:hidden;
-}
+  /* scanline & glitch */
+  .scan{position:absolute;inset:0;pointer-events:none;background-image:linear-gradient(rgba(255,255,255,0.02) 1px, transparent 1px);background-size:100% 6px;mix-blend-mode:overlay}
+  .glitch{position:absolute;inset:0;pointer-events:none;mix-blend-mode:screen;opacity:0.12;background:repeating-linear-gradient(90deg, rgba(255,0,128,0.02), rgba(255,0,128,0.02) 2px, transparent 2px, transparent 6px)}
 
-/* ====== INTRO SCREEN ====== */
-#intro{
-  position:fixed;
-  top:0; left:0;
-  width:100%; height:100%;
-  background:#0a0015;
-  display:flex;
-  align-items:center;
-  justify-content:center;
-  flex-direction:column;
-  z-index:9999;
-  animation:introFade 4s forwards;
-}
+  /* cinematic overlay */
+  .cinema{position:fixed;inset:0;background:linear-gradient(180deg, rgba(2,2,6,0.95), rgba(0,0,0,0.95));display:flex;align-items:center;justify-content:center;z-index:9999;flex-direction:column;padding:18px;color:var(--white);gap:12px;display:none}
+  .cinema h2{font-size:28px;margin:0}
 
-@keyframes introFade{
-  0%{opacity:1;}
-  80%{opacity:1;}
-  100%{opacity:0; visibility:hidden;}
-}
+  /* typing logo */
+  .typing{font-weight:900;font-size:18px;color:var(--accent2);letter-spacing:0.8px;display:inline-block;min-width:180px}
+  .cursor{display:inline-block;width:8px;height:18px;background:var(--accent3);margin-left:6px;opacity:1;animation:blink 1s steps(2,end) infinite}
+  @keyframes blink{50%{opacity:0}}
 
-.intro-text{
-  font-size:2rem;
-  color:#b050ff;
-  animation:glitch 0.8s infinite;
-}
-
-/* ====== GLITCH EFFECT ====== */
-@keyframes glitch{
-  0%{text-shadow:2px 2px #ff00c8, -2px -2px #00f2ff;}
-  20%{text-shadow:-3px 2px #ff00c8, 2px -3px #00f2ff;}
-  40%{text-shadow:3px -3px #ff00c8, -3px 3px #00f2ff;}
-  60%{text-shadow:-2px 3px #ff00c8, 3px -2px #00f2ff;}
-  80%{text-shadow:2px -2px #ff00c8, -2px 2px #00f2ff;}
-  100%{text-shadow:0 0 10px #b050ff;}
-}
-
-/* ====== LOADING SCREEN ====== */
-#loading{
-  position:fixed;
-  top:0; left:0;
-  width:100%; height:100%;
-  background:#06000d;
-  display:flex;
-  align-items:center;
-  justify-content:center;
-  flex-direction:column;
-  z-index:5000;
-  opacity:0;
-  animation:loadingAppear 4.5s forwards;
-}
-
-@keyframes loadingAppear{
-  0%{opacity:0;}
-  100%{opacity:1;}
-}
-
-.load-bar{
-  width:240px;
-  height:10px;
-  border:2px solid #b050ff;
-  border-radius:20px;
-  margin-top:20px;
-  overflow:hidden;
-}
-
-.load-fill{
-  width:0%;
-  height:100%;
-  background:#c700ff;
-  animation:fillLoad 3s forwards;
-}
-
-@keyframes fillLoad{
-  0%{width:0%;}
-  100%{width:100%;}
-}
-
-/* ====== MAIN CONTENT ====== */
-#app{
-  opacity:0;
-  animation:showApp 1s 7s forwards;
-  padding:20px;
-  text-align:center;
-}
-
-@keyframes showApp{
-  to{opacity:1;}
-}
-
-.title{
-  font-size:2rem;
-  margin-bottom:20px;
-  color:#d67bff;
-  text-shadow:0 0 15px #9f2fff;
-  animation:glitch 1s infinite;
-}
-
-/* ====== BUTTON NEON ====== */
-.btn{
-  background:#150025;
-  border:2px solid #b050ff;
-  padding:10px 20px;
-  font-size:1rem;
-  color:#fff;
-  margin-top:20px;
-  border-radius:12px;
-  cursor:pointer;
-  transition:.2s;
-  box-shadow:0 0 15px #6f00ff;
-}
-
-.btn:hover{
-  transform:scale(1.1);
-  box-shadow:0 0 25px #c700ff;
-}
-
-/* FILE UPLOADER */
-input{
-  border:2px solid #9a4cff;
-  padding:10px;
-  width:90%;
-  border-radius:10px;
-  background:#0f001a;
-  color:#fff;
-  outline:none;
-  box-shadow:0 0 10px #53009c;
-}
+  /* responsive */
+  @media (max-width:1040px){ .grid{grid-template-columns:1fr} .messages{height:48vh} .holo-wrap{height:150px} }
 </style>
 </head>
 <body>
+<div class="wrap" role="application" aria-label="ridoo_dev AI Ultra">
+  <header>
+    <div class="brand">
+      <div class="logo" id="logoPreview"><div class="logoText">RD</div></div>
+      <div>
+        <h1>ridoo_dev AI — ULTRA POWER</h1>
+        <div class="sub">Neon Cyber • Online-first recommended</div>
+      </div>
+    </div>
 
-<!-- INTRO -->
-<div id="intro">
-  <div class="intro-text">– ridoo_v1 developer –</div>
+    <div class="toolbar">
+      <div class="typing" id="typingLogo">ridoo_dev⚡AI <span class="cursor"></span></div>
+      <button class="btn-muted" id="toggleSound">🔊 Sound</button>
+      <button class="btn" id="cinemaBtn">Demo Mode</button>
+    </div>
+  </header>
+
+  <div class="grid">
+    <main class="panel">
+      <div style="display:flex;justify-content:space-between;align-items:center">
+        <div style="font-weight:800">Chat — ridoo_dev AI</div>
+        <div class="small">Model: <span id="modelBadge">server-configured</span></div>
+      </div>
+
+      <div class="holo-wrap" aria-hidden="true">
+        <div class="ring r1"></div>
+        <div class="ring r2"></div>
+        <div class="holo" id="holoEl">
+          <div class="core" id="coreText">RIDOO</div>
+          <div class="scan"></div>
+          <div class="glitch"></div>
+        </div>
+      </div>
+
+      <div id="messages" class="messages" role="log" aria-live="polite"></div>
+
+      <div class="compose">
+        <textarea id="input" placeholder="Tulis pesan... (Ctrl/Cmd + Enter untuk kirim)"></textarea>
+        <div style="width:180px;display:flex;flex-direction:column;gap:10px">
+          <select id="modeSelect" title="Routing mode">
+            <option value="server">Server Proxy (recommended)</option>
+            <option value="openrouter">OpenRouter Direct (dev key)</option>
+            <option value="local">Local Fallback (safe)</option>
+          </select>
+          <select id="modelSelect" title="Model selection" style="display:none">
+            <!-- model list shown when applicable -->
+            <option value="gpt-4o-mini">gpt-4o-mini</option>
+            <option value="gpt-4o">gpt-4o</option>
+            <option value="gemini-2.5-flash">gemini-2.5-flash</option>
+          </select>
+          <button class="btn" id="sendBtn">Kirim</button>
+          <button class="btn-muted" id="clearBtn">Clear</button>
+        </div>
+      </div>
+
+      <div class="meta" style="margin-top:10px">Shortcut: <code>Ctrl/Cmd + Enter</code> untuk kirim. Chat disimpan otomatis.</div>
+    </main>
+
+    <aside class="panel">
+      <div style="display:flex;justify-content:space-between;align-items:center">
+        <div style="font-weight:800">Controls & Setup</div>
+        <div class="small">v.ULTRA</div>
+      </div>
+
+      <div style="margin-top:10px" class="small">Server Proxy URL</div>
+      <input id="serverUrl" type="text" placeholder="/api/chat" value="/api/chat" />
+
+      <div style="margin-top:10px" class="small">Developer Key (DEV ONLY)</div>
+      <input id="devKey" type="password" placeholder="Paste OpenRouter / proxy key (local only)" />
+      <div style="display:flex;gap:8px;margin-top:8px">
+        <button id="saveKey" class="btn">Save Key Locally</button>
+        <button id="clearKey" class="btn-muted">Clear Key</button>
+      </div>
+      <div class="small" style="margin-top:8px;color:var(--muted)">Warning: storing key in browser is risky. Prefer server proxy.</div>
+
+      <div style="margin-top:12px">
+        <div style="font-weight:800">Brand & Demo</div>
+        <div style="margin-top:8px" class="small">Upload logo (optional)</div>
+        <input id="logoUpload" type="file" accept="image/*" />
+        <div style="display:flex;gap:8px;margin-top:8px">
+          <button id="showcaseBtn" class="btn-muted">Showcase</button>
+          <button id="fullscreenBtn" class="btn">Fullscreen</button>
+        </div>
+      </div>
+
+      <div style="margin-top:12px">
+        <div style="font-weight:800">Chat Tools</div>
+        <div style="display:flex;gap:8px;margin-top:8px">
+          <button id="exportBtn" class="btn">Export</button>
+          <button id="importBtn" class="btn-muted">Import</button>
+        </div>
+        <div style="margin-top:10px">
+          <div class="small">Status</div>
+          <pre id="log" class="log" aria-live="polite"></pre>
+        </div>
+      </div>
+
+      <div style="margin-top:12px">
+        <div style="font-weight:800">Birthday Quick</div>
+        <div style="display:flex;gap:8px;margin-top:8px">
+          <button id="hbdBtn" class="btn">Happy 15th 🎉</button>
+          <button id="giftBtn" class="btn-muted">Make Poem</button>
+        </div>
+      </div>
+    </aside>
+  </div>
+
+  <footer>Made with ❤️ by ridoo_dev • Show-off ready</footer>
 </div>
 
-<!-- LOADING -->
-<div id="loading">
-  <div>⚡ Server Recovery...</div>
-  <div class="load-bar">
-    <div class="load-fill"></div>
+<!-- cinematic demo overlay -->
+<div id="cinema" class="cinema" role="dialog" aria-hidden="true">
+  <h2>ridoo_dev AI — Demo Mode</h2>
+  <p id="cinemaText">Booting ridoo_dev Core...</p>
+  <div style="display:flex;gap:12px;margin-top:8px">
+    <button class="btn" id="cinemaStart">Start Demo</button>
+    <button class="btn-muted" id="cinemaClose">Exit</button>
   </div>
 </div>
 
-<!-- MAIN APP -->
-<div id="app">
-  <div class="title">CYBER NEON ZIP → APK TOOL</div>
-  <p>Masukkan file ZIP untuk proses (visual demo mode).</p>
-
-  <input type="file" id="zipInput">
-
-  <button class="btn" onclick="startConvert()">Mulai Convert</button>
-
-  <p id="status"></p>
-</div>
-
 <script>
-function startConvert(){
-  const input = document.getElementById("zipInput");
-  const status = document.getElementById("status");
+/* =============================
+   r i d o o _ U L T R A  — JS
+   Single file front-end logic
+   Routing: server -> direct -> local fallback
+   ============================= */
 
-  if(!input.files.length){
-    status.innerHTML = "⚠ Pilih file ZIP dulu!";
-    return;
+const CHAT_KEY = 'ridoo_ultra_chat_v2';
+const KEY_KEY = 'ridoo_ultra_key_v2';
+const CFG_KEY = 'ridoo_ultra_cfg_v2';
+
+const messagesEl = document.getElementById('messages');
+const inputEl = document.getElementById('input');
+const sendBtn = document.getElementById('sendBtn');
+const clearBtn = document.getElementById('clearBtn');
+const modeSelect = document.getElementById('modeSelect');
+const modelSelect = document.getElementById('modelSelect');
+const serverUrlEl = document.getElementById('serverUrl');
+const devKeyEl = document.getElementById('devKey');
+const saveKeyBtn = document.getElementById('saveKey');
+const clearKeyBtn = document.getElementById('clearKey');
+const logEl = document.getElementById('log');
+const exportBtn = document.getElementById('exportBtn');
+const importBtn = document.getElementById('importBtn');
+const logoUpload = document.getElementById('logoUpload');
+const logoPreview = document.getElementById('logoPreview');
+const fullscreenBtn = document.getElementById('fullscreenBtn');
+const showcaseBtn = document.getElementById('showcaseBtn');
+const cinema = document.getElementById('cinema');
+const cinemaBtn = document.getElementById('cinemaBtn');
+const cinemaStart = document.getElementById('cinemaStart');
+const cinemaClose = document.getElementById('cinemaClose');
+const hbdBtn = document.getElementById('hbdBtn');
+const giftBtn = document.getElementById('giftBtn');
+const modelBadge = document.getElementById('modelBadge');
+const typingLogo = document.getElementById('typingLogo');
+const saveSoundBtn = document.getElementById('toggleSound');
+
+let chat = JSON.parse(localStorage.getItem(CHAT_KEY) || '[]');
+let savedKey = localStorage.getItem(KEY_KEY) || '';
+let cfg = JSON.parse(localStorage.getItem(CFG_KEY) || '{}');
+let soundOn = false;
+
+/* init */
+serverUrlEl.value = cfg.serverUrl || '/api/chat';
+modeSelect.value = cfg.mode || (savedKey ? 'openrouter' : 'server');
+modelSelect.style.display = cfg.showModel ? 'block' : 'none';
+modelBadge.innerText = cfg.model || 'server-configured';
+devKeyEl.value = savedKey || '';
+
+log('ridoo_dev AI ULTRA ready — Happy 15th!');
+
+function log(txt){ logEl.innerText = `[${new Date().toLocaleTimeString()}] ${txt}\n` + logEl.innerText; }
+function saveCfg(){ cfg.serverUrl = serverUrlEl.value.trim(); cfg.mode = modeSelect.value; cfg.model = modelSelect.value; cfg.showModel = modelSelect.style.display !== 'none'; localStorage.setItem(CFG_KEY, JSON.stringify(cfg)); }
+function saveKey(k){ if(k){ localStorage.setItem(KEY_KEY,k); savedKey=k; devKeyEl.value=k; log('Dev key saved locally'); } else { localStorage.removeItem(KEY_KEY); savedKey=''; devKeyEl.value=''; log('Dev key cleared'); } updateMode(); }
+function saveChat(){ localStorage.setItem(CHAT_KEY, JSON.stringify(chat)); }
+function pushMessage(role, content){ chat.push({ role, content, time: new Date().toLocaleString() }); saveChat(); renderMessages(); }
+function renderMessages(){ messagesEl.innerHTML=''; chat.forEach(m=>{ const d=document.createElement('div'); d.className='msg ' + (m.role==='user'?'user':'ai'); d.innerHTML = `<div style="font-size:12px;color:var(--muted);margin-bottom:6px">${m.role==='user'?'You':'ridoo_dev AI'} • ${m.time}</div><div>${escapeHtml(m.content)}</div>`; messagesEl.appendChild(d); }); messagesEl.scrollTop = messagesEl.scrollHeight; }
+function escapeHtml(s){ if(!s && s!==0) return ''; return String(s).replaceAll('&','&amp;').replaceAll('<','&lt;').replaceAll('>','&gt;').replaceAll('\n','<br/>'); }
+function updateMode(){ modelBadge.innerText = modeSelect.value==='server' ? 'server-configured' : (modeSelect.value==='openrouter' ? modelSelect.value : 'local-fallback'); saveCfg(); }
+
+/* send logic */
+sendBtn.addEventListener('click', sendHandler);
+inputEl.addEventListener('keydown',(e)=>{ if((e.ctrlKey||e.metaKey) && e.key==='Enter') sendHandler(); });
+
+async function sendHandler(){
+  const text = inputEl.value.trim();
+  if(!text) return;
+  inputEl.value='';
+  pushMessage('user', text);
+  log('User: ' + text.slice(0,100));
+  saveCfg();
+  const routing = modeSelect.value;
+  if(routing === 'server'){
+    await callServerProxy(text);
+  } else if (routing === 'openrouter'){
+    const key = savedKey || devKeyEl.value.trim();
+    if(!key){ alert('No OpenRouter key set. Save a key or use server proxy.'); return localFallback(text); }
+    await callOpenRouterDirect(key);
+  } else {
+    await localFallback(text);
   }
-
-  status.innerHTML = "⏳ Processing ZIP... (simulasi)";
-  
-  setTimeout(()=>{
-    status.innerHTML = "✔ ZIP berhasil diproses (demo).";
-  }, 2000);
 }
-</script>
 
+/* server proxy */
+async function callServerProxy(userText){
+  const serverUrl = serverUrlEl.value.trim() || '/api/chat';
+  log('Using server proxy: ' + serverUrl);
+  try{
+    const payload = { messages: chat.map(m=>({ role: m.role==='user' ? 'user' : 'assistant', content: m.content })), model: modelSelect.value || 'default' };
+    const r = await fetch(serverUrl, { method:'POST', headers:{ 'Content-Type':'application/json' }, body: JSON.stringify(payload) });
+    if(!r.ok){
+      const txt = await r.text();
+      log('Server error: ' + r.status + ' ' + txt);
+      if(savedKey) return callOpenRouterDirect(savedKey);
+      return localFallback(userText);
+    }
+    const j = await r.json();
+    const reply = j.text || (j.choices && j.choices[0] && (j.choices[0].message?.content || j.choices[0].text)) || JSON.stringify(j);
+    pushMessage('assistant', reply);
+    log('Server replied');
+  }catch(e){
+    log('Server request failed: ' + e);
+    if(savedKey) return callOpenRouterDirect(savedKey);
+    return localFallback(userText);
+  }
+}
+
+/* OpenRouter direct (DEV only) */
+async function callOpenRouterDirect(apiKey){
+  log('Calling OpenRouter direct (DEV key).');
+  try{
+    const endpoint = 'https://openrouter.ai/v1/chat/completions';
+    const body = {
+      model: modelSelect.value || 'gpt-4o-mini',
+      messages: chat.map(m => ({ role: m.role==='user' ? 'user' : 'assistant', content: m.content })),
+      max_tokens: 700
+    };
+    const r = await fetch(endpoint, { method:'POST', headers:{ 'Content-Type':'application/json', 'Authorization':'Bearer ' + apiKey }, body: JSON.stringify(body) });
+    if(!r.ok){
+      const t = await r.text();
+      log('OpenRouter error: ' + r.status + ' ' + t);
+      return localFallback(chat[chat.length-1].content);
+    }
+    const j = await r.json();
+    let text='';
+    if(j.choices && j.choices[0] && j.choices[0].message) text = j.choices[0].message.content || j.choices[0].message;
+    else if(j.choices && j.choices[0] && j.choices[0].text) text = j.choices[0].text;
+    else text = j.text || JSON.stringify(j);
+    pushMessage('assistant', text);
+    log('OpenRouter replied');
+  }catch(e){
+    log('Direct OpenRouter call failed: ' + e);
+    return localFallback(chat[chat.length-1].content);
+  }
+}
+
+/* Local fallback (safe) */
+async function localFallback(userText){
+  log('Using local fallback (safe).');
+  const p = userText.trim();
+  // math quick
+  const math = p.match(/^what is ([0-9+\-*/ ().]+)\?*$/i);
+  if(math){
+    try{ if(/[^0-9+\-*/().\s]/.test(math[1])) throw 'unsafe'; const v = Function('"use strict";return ('+math[1]+')')(); pushMessage('assistant', String(v) + ' (local)'); return; }catch(e){ pushMessage('assistant','Tidak dapat menghitung secara lokal.'); return; }
+  }
+  // long text summarise naive
+  if(p.split(/\s+/).length > 50){ const s = p.split(/(?<=[.!?])\s+/).filter(Boolean); const res = (s[0]||'') + (s.length>1?(' '+s[s.length-1]):''); pushMessage('assistant', res + ' (local summary)'); return; }
+  // default
+  pushMessage('assistant','Maaf, saya tidak yakin. Sambungkan ke Server Proxy atau OpenRouter untuk jawaban penuh. (local fallback)');
+}
+
+/* utils: export/import, key save, logo, fullscreen etc */
+exportBtn.addEventListener('click', ()=>{ const a=document.createElement('a'); a.href=URL.createObjectURL(new Blob([JSON.stringify(chat,null,2)],{type:'application/json'})); a.download='ridoo_chat.json'; a.click(); log('Chat exported'); });
+importBtn.addEventListener('click', ()=>{ const inp=document.createElement('input'); inp.type='file'; inp.accept='application/json'; inp.onchange=()=>{ const f=inp.files[0]; if(!f) return; const r=new FileReader(); r.onload=()=>{ try{ const j=JSON.parse(r.result); if(!Array.isArray(j)) throw 'invalid'; chat=j; saveChat(); renderMessages(); log('Chat imported'); }catch(e){ alert('Invalid file'); } }; r.readAsText(f); }; inp.click(); });
+
+saveKeyBtn.addEventListener('click', ()=>{ const k=devKeyEl.value.trim(); if(!k) return alert('Key kosong'); if(!confirm('Simpan API key di browser? Cuma di device ini. Lanjut?')) return; saveKey(k); });
+clearKeyBtn.addEventListener('click', ()=>{ if(confirm('Clear saved key?')) saveKey(''); });
+
+logoUpload.addEventListener('change', e=>{ const f = e.target.files[0]; if(!f) return; const r = new FileReader(); r.onload=()=>{ logoPreview.style.backgroundImage = `url(${r.result})`; logoPreview.innerText=''; localStorage.setItem('ridoo_logo', r.result); log('Logo saved'); }; r.readAsDataURL(f); });
+
+fullscreenBtn.addEventListener('click', ()=>{ if(document.fullscreenElement) document.exitFullscreen().catch(()=>{}); else document.documentElement.requestFullscreen().catch(()=>{}); });
+
+showcaseBtn.addEventListener('click', ()=>{ document.body.style.transition='filter 0.6s'; document.body.style.filter='saturate(1.2) contrast(1.05)'; setTimeout(()=>{ document.body.style.filter=''; },900); log('Showcase triggered'); });
+
+cinemaBtn.addEventListener('click', ()=>{ cinema.style.display='flex'; });
+cinemaClose.addEventListener('click', ()=>{ cinema.style.display='none'; });
+cinemaStart.addEventListener('click', ()=>{ cinema.querySelector('#cinemaText').innerText='ridoo_dev Core online — initiating modules...'; setTimeout(()=>{ cinema.querySelector('#cinemaText').innerText='Neural shimmer active — showtime!'; },1800); setTimeout(()=>{ cinema.style.display='none'; },3200); });
+
+hbdBtn.addEventListener('click', ()=>{ pushMessage('user','Buatkan ucapan ulang tahun singkat untuk ridoo_dev yang spesial'); setTimeout(()=> sendHandler(), 200); });
+giftBtn.addEventListener('click', ()=>{ pushMessage('user','Buatkan puisi ulang tahun 6 baris bertema neon cyber'); setTimeout(()=> sendHandler(), 200); });
+
+/* small ping to server to update status */
+(async function pingServer(){ try{ const s = serverUrlEl.value.trim() || '/api/chat'; const r = await fetch(s, { method:'GET' }); log('Server ping: ' + r.status); }catch(e){ log('Server ping failed: ' + e); } })();
+
+/* load saved data */
+(function bootstrap(){
+  const logo = localStorage.getItem('ridoo_logo'); if(logo){ logoPreview.style.backgroundImage = `url(${logo})`; logoPreview.innerText=''; }
+  const saved = localStorage.getItem(CHAT_KEY); if(saved){ try{ chat = JSON.parse(saved); }catch(e){} }
+  const savedKeyLocal = localStorage.getItem(KEY_KEY); if(savedKeyLocal){ savedKey = savedKeyLocal; devKeyEl.value = savedKey; log('Found saved key (local)'); }
+  renderMessages();
+})();
+
+/* typing logo animation */
+(function logoAnim(){
+  const words = ['ridoo_dev⚡AI','RIDOO CORE','NEON FUTURE'];
+  let i=0; setInterval(()=>{ typingLogo.innerText = words[i] + ' '; const c=document.createElement('span'); c.className='cursor'; typingLogo.appendChild(c); i=(i+1)%words.length; }, 2400);
+})();
+
+/* autosave */
+setInterval(()=> localStorage.setItem(CHAT_KEY, JSON.stringify(chat)), 2000);
+</script>
 </body>
-  </html>
+        </html>
